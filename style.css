@@ -1,0 +1,60 @@
+/* Color fondo en toda la app */
+.stApp {
+    background-color: #25242B !important;
+}
+
+/* Títulos y textos generales */
+h1, h2, h3, h4, p, span, label {
+    color: #FFFFFF !important;
+}
+
+/* Botones con alto contraste */
+.stButton>button {
+    width: 100%;
+    border-radius: 8px;
+    height: 3.5em;
+    background-color: #002147 !important;
+    color: #FFFFFF !important;
+    font-weight: bold;
+    border: none;
+}
+
+/* Caja de texto (Input) */
+.stTextArea>div>div>textarea {
+    background-color: #F0F2F6 !important;
+    color: #000000 !important;
+    border: 2px solid #002147 !important;
+    border-radius: 10px;
+}
+
+/* CAJA DE RESULTADOS */
+.resultado-final-box {
+    background-color: #F8F9FA !important;
+    padding: 25px;
+    border-radius: 12px;
+    border: 2px solid #D4AF37;
+    margin: 20px 0;
+    display: block !important;
+}
+
+/* Forzado de color oscuro para TODO el contenido del feedback */
+.resultado-final-box, 
+.resultado-final-box *, 
+.feedback-texto-final {
+    color: #1A1A1A !important;
+}
+
+.nota-titulo {
+    font-weight: bold !important;
+    font-size: 24px !important;
+    margin-bottom: 15px;
+    display: block;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 10px;
+}
+
+.feedback-texto-final {
+    font-size: 18px !important;
+    line-height: 1.6 !important;
+    white-space: pre-wrap;
+}
