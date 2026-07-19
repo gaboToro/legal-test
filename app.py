@@ -89,31 +89,58 @@ elif 1 <= st.session_state.paso <= 5:
     
     if len(st.session_state.notas) < st.session_state.paso:
         if st.button("CALIFICAR"):
-            if respuesta.strip():
+            # NIVEL 1: Validación de longitud y contenido mínimo
+            if len(respuesta.strip()) < 15:
+                st.warning("⚠️ Tu respuesta es demasiado corta. Explica tu razonamiento con más detalle (mínimo 15 caracteres).")
+            else:
                 with st.spinner("Evaluando con Llama 3.1..."):
                     try:
+                        # NIVEL 2: Prompt estructurado con reglas estrictas de penalización
                         prompt = f"""
-                        Evalúa la respuesta del estudiante para: {casos[idx]['mision']}.
-                        Respuesta esperada: {casos[idx]['esperado']}
-                        Respuesta alumno: {respuesta}
-                        Formato: NOTA: [número 1-20] FEEDBACK: [explicación]
+                        Eres un profesor universitario estricto de Informática Jurídica. Evalúa la respuesta del estudiante para: {casos[idx]['mision']}.
+                        
+                        - Conceptos clave esperados: {casos[idx]['esperado']}
+                        - Respuesta del alumno: "{respuesta}"
+                        
+                        REGLAS DE CALIFICACIÓN OBLIGATORIAS (Escala 1 al 20):
+                        1. Si la respuesta es irrelevante, es un texto sin sentido, solo contiene signos de puntuación o no responde a la pregunta, la NOTA debe ser entre 1 y 3.
+                        2. Si la respuesta es vaga o solo menciona un concepto sin explicarlo, la NOTA debe ser entre 5 y 10.
+                        3. Si la respuesta desarrolla la mayoría de los conceptos clave esperados, la NOTA será entre 15 y 20.
+                        
+                        Responde ÚNICAMENTE usando este formato exacto:
+                        NOTA: [número entero del 1 al 20]
+                        FEEDBACK: [Explicación directa al alumno sobre por qué obtuvo esa nota y qué le faltó mencionar]
                         """
+                        
                         chat = client.chat.completions.create(
-                            messages=[{"role": "user", "content": prompt}],
+                            messages=[
+                                {"role": "system", "content": "Eres un evaluador académico riguroso. Sigues las reglas de formato y calificación al pie de la letra."},
+                                {"role": "user", "content": prompt}
+                            ],
                             model="llama-3.1-8b-instant",
+                            temperature=0.3, # Temperatura baja para que sea más analítico y menos creativo
                         )
+                        
                         resultado = chat.choices[0].message.content
+                        
+                        # Extracción más segura de la nota y el feedback
                         match = re.search(r"NOTA:\s*(\d+)", resultado)
-                        nota = int(match.group(1)) if match else 10
-                        feedback = resultado.split("FEEDBACK:")[-1].strip()
+                        nota = int(match.group(1)) if match else 5 # Nota baja por defecto si falla el formato
+                        
+                        # Limitar la nota al rango 1-20 por seguridad
+                        nota = max(1, min(20, nota))
+                        
+                        if "FEEDBACK:" in resultado:
+                            feedback = resultado.split("FEEDBACK:")[-1].strip()
+                        else:
+                            feedback = resultado.replace(f"NOTA: {nota}", "").strip()
                         
                         st.session_state.notas.append(nota)
                         st.session_state.feedback_acumulado.append(feedback)
                         st.rerun()
+                        
                     except Exception as e:
-                        st.error(f"Error: {e}")
-            else:
-                st.warning("Escribe una respuesta.")
+                        st.error(f"Error en la evaluación: {e}")
     else:
         # Resultado usando las clases definidas en style.css
         st.markdown(f"""
